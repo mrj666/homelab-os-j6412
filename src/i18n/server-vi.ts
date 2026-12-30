@@ -850,4 +850,10 @@ export const SERVER_VI: Record<string, string> = {
   "删除宿主机服务 {0} ({1}/{2})": "Đã xóa dịch vụ host {0} ({1}/{2})",
   "请提供 mac、ip 或 gateway=true": "Cung cấp mac, ip hoặc gateway=true",
   "未找到匹配设备": "Không tìm thấy thiết bị khớp",
+  "北京电信": "Viễn thông Bắc Kinh",
+  "正在连接中国信通院（全球网测）节点 ": "Đang kết nối nút CAICT SpeedTest ",
+  "信通院测速执行失败: ": "Kiểm tra tốc độ CAICT thất bại: ",
+  "信通院测速结果解析失败": "Không thể phân tích kết quả kiểm tra tốc độ CAICT",
+  "信通院测速未返回有效速率": "Kiểm tra tốc độ CAICT không trả về tốc độ hợp lệ",
+  "中国信通院 · ": "CAICT - ",
 };

@@ -850,4 +850,10 @@ export const SERVER_EN: Record<string, string> = {
   "删除宿主机服务 {0} ({1}/{2})": "Deleted host service {0} ({1}/{2})",
   "请提供 mac、ip 或 gateway=true": "Provide mac, ip, or gateway=true",
   "未找到匹配设备": "Matching device not found",
+  "北京电信": "Beijing Telecom",
+  "正在连接中国信通院（全球网测）节点 ": "Connecting to CAICT SpeedTest node ",
+  "信通院测速执行失败: ": "CAICT speed test failed: ",
+  "信通院测速结果解析失败": "Failed to parse CAICT speed test result",
+  "信通院测速未返回有效速率": "CAICT speed test returned no valid speed",
+  "中国信通院 · ": "CAICT - ",
 };
