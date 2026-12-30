@@ -362,6 +362,7 @@ func buildClientsAndIPv4Maps(
 	apSnapshot map[string]apClientInfo,
 	neighReachable map[string]bool,
 ) ([]ClientTelemetry, map[string]string, map[string]string, map[string]string) {
+	rememberedUplinks := snapshotRememberedUplinks(a)
 	a.clients.mu.Lock()
 	defer a.clients.mu.Unlock()
 
@@ -394,6 +395,14 @@ func buildClientsAndIPv4Maps(
 				c.Online = true
 			} else if !neighReachable[mac] && c.Conns == 0 {
 				c.Online = false
+			}
+		} else if rem, ok := rememberedUplinks[mac]; ok && rem.UplinkNode != "" {
+			c.UplinkNode = rem.UplinkNode
+			if rem.Band != "" {
+				c.Band = rem.Band
+			}
+			if rem.SSID != "" {
+				c.SSID = rem.SSID
 			}
 		} else if c.Band == "wired" {
 			c.SSID = "有线直连 (ETH)"

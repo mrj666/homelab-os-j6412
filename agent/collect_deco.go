@@ -181,13 +181,20 @@ func (a *Agent) applyAPClients(clients map[string]apClientInfo, state deco.State
 	if state != deco.Paused {
 		a.wireless.apFailures.observe(a.sub.notify, "ap", "主 AP", state == deco.OK)
 	}
+	var persistUplinks map[string]rememberedAPUplink
 	a.wireless.mu.Lock()
-	defer a.wireless.mu.Unlock()
 	if state == deco.OK {
+		now := time.Now()
 		a.wireless.apClients = clients
-		a.wireless.apLastOk = time.Now()
+		a.wireless.apLastOk = now
+		persistUplinks = a.wireless.updateRememberedUplinksLocked(clients, now)
+		a.wireless.mu.Unlock()
+		if persistUplinks != nil {
+			a.wireless.saveRememberedUplinks(persistUplinks)
+		}
 		return
 	}
+	defer a.wireless.mu.Unlock()
 	if a.wireless.apLastOk.IsZero() {
 		return
 	}

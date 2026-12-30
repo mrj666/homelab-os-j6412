@@ -82,6 +82,7 @@ type SiteConfig struct {
 	ModemIP          string                 `json:"modemIp,omitempty"`
 	RescuePort       int                    `json:"rescuePort,omitempty"`
 	AllowedHosts     []string               `json:"allowedHosts,omitempty"`
+	TunnelHosts      []string               `json:"tunnelHosts,omitempty"`
 	SpeedHosts       []string               `json:"speedHosts,omitempty"`
 	PrivateDomains   []string               `json:"privateDomains,omitempty"`
 	ProtectedDomains []string               `json:"protectedDomains,omitempty"`
@@ -113,6 +114,7 @@ type SiteConfig struct {
 	// Precomputed lookup state populated by normalize().
 	lanNet         *net.IPNet
 	allowedHostSet map[string]bool
+	tunnelHostSet  map[string]bool
 	speedHostSet   map[string]bool
 	privateDomSet  map[string]bool
 	apByMAC        map[string]APNode
@@ -225,9 +227,16 @@ func (s *SiteConfig) normalize() {
 		}
 	}
 
-	s.allowedHostSet = make(map[string]bool, len(s.AllowedHosts)+len(s.SpeedHosts)+5)
+	s.allowedHostSet = make(map[string]bool, len(s.AllowedHosts)+len(s.TunnelHosts)+len(s.SpeedHosts)+5)
 	for _, h := range s.AllowedHosts {
 		if norm := normalizeHost(h); norm != "" {
+			s.allowedHostSet[norm] = true
+		}
+	}
+	s.tunnelHostSet = make(map[string]bool, len(s.TunnelHosts))
+	for _, h := range s.TunnelHosts {
+		if norm := normalizeHost(h); norm != "" {
+			s.tunnelHostSet[norm] = true
 			s.allowedHostSet[norm] = true
 		}
 	}
@@ -472,6 +481,19 @@ func (s *SiteConfig) IsAllowedHost(host string) bool {
 		return false
 	}
 	return s.allowedHostSet[h]
+}
+
+// IsTunnelHost reports whether host is explicitly authorized for local loopback tunnel ingress
+// (e.g. cloudflared running on loopback forwarding public X-Forwarded-For clients).
+func (s *SiteConfig) IsTunnelHost(host string) bool {
+	if s == nil || s.Corrupt || len(s.tunnelHostSet) == 0 {
+		return false
+	}
+	h := normalizeHost(host)
+	if h == "" {
+		return false
+	}
+	return s.tunnelHostSet[h]
 }
 
 // IsSpeedHost reports whether host is a dedicated speedtest host.

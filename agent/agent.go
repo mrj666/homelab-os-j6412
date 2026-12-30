@@ -195,9 +195,11 @@ type agentTelemetryCaches struct {
 // radiosUpdatedAt are protected by mu; radiosMu serializes AP radio fetches
 // (acquired before mu); lastSurveyAt is protected by surveyMu.
 type agentWirelessState struct {
-	mu              sync.Mutex
-	apClients       map[string]apClientInfo
-	apLastOk        time.Time
+	mu                sync.Mutex
+	apClients         map[string]apClientInfo
+	rememberedUplinks map[string]rememberedAPUplink
+	uplinksPath       string
+	apLastOk          time.Time
 	apFailures      failureStreak
 	deco            deco.Source
 	zte             zte.Source
@@ -306,7 +308,8 @@ func NewAgent(cfg Config) *Agent {
 			refreshAsyncCh: make(chan struct{}, 1),
 		},
 		wireless: agentWirelessState{
-			apClients: make(map[string]apClientInfo),
+			apClients:         make(map[string]apClientInfo),
+			rememberedUplinks: make(map[string]rememberedAPUplink),
 		},
 		ops: agentOpsLocks{
 			proxyTestSem: make(chan struct{}, 1),
@@ -342,6 +345,8 @@ func (a *Agent) initRuntime(cfg Config) {
 	_ = a.sub.auth.currentConfig(time.Now())
 	a.sub.autopilot.onEvent = (auditRoutes{a}).auditAutopilot
 	a.loadAliases()
+	a.wireless.uplinksPath = dataFile(cfg.DataDir, rememberedUplinksFile)
+	a.wireless.loadRememberedUplinks()
 	a.clients.clientModels = loadClientModels(cfg.DataDir)
 	a.restoreRates()
 	a.sub.fan.RestorePersisted()

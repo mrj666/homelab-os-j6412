@@ -192,10 +192,14 @@ func securityMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		site := activeSite()
 		// 1. Strict private LAN / Tailscale / Loopback source IP enforcement
+		// Exception: explicitly configured tunnelHosts arriving via local loopback proxy (e.g. cloudflared).
 		ip, _ := clientIPHop(r)
 		if !isPrivateClientIPForSite(ip, site) {
-			writeAPIError(w, http.StatusForbidden, httpx.CodeForbidden, "access restricted to home LAN and Tailscale")
-			return
+			_, peerIP := httpx.DirectPeerIP(r)
+			if peerIP == nil || !peerIP.IsLoopback() || !site.IsTunnelHost(r.Host) {
+				writeAPIError(w, http.StatusForbidden, httpx.CodeForbidden, "access restricted to home LAN and Tailscale")
+				return
+			}
 		}
 		isManaged := auth.IsManagedPath(r.URL.Path)
 		// 1b. Fail closed when site.json is corrupt: refuse all /api/v1/ and /mcp management requests except GET/HEAD /api/v1/health.
