@@ -551,6 +551,8 @@ func buildAPNodesTelemetry(site *config.SiteConfig, clients []ClientTelemetry, p
 	source := ""
 	if ap, ok := site.DecoAP(); ok {
 		source = ap.Source
+	} else if ap, ok := site.ZTEAP(); ok {
+		source = ap.Source
 	}
 	out := make([]APNodeTelemetry, 0, len(site.APNodes))
 	for _, cfgAP := range site.APNodes {

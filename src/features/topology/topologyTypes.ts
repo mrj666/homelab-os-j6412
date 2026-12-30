@@ -142,11 +142,11 @@ export function classifyDeviceCategory(c: Pick<ClientDevice, "kind" | "alias" | 
     return { key: "cat-media", label: tr("影音与音箱"), color: "var(--u5-blue)", icon: "media" };
   }
   const label = `${c.alias || ""} ${c.name || ""}`.toLowerCase();
-  if (/(iphone|ipad|macbook|mac\b|redmi|pixel|watch|手机|电脑|笔记本|小米\s*1[0-9])/.test(label)) {
-    return { key: "cat-personal", label: tr("个人终端"), color: "var(--u5-blue)", icon: "personal" };
-  }
-  if (/(apple tv|homepod|电视|投影|小爱|音箱|xbox|ps5|switch)/.test(label)) {
+  if (/(apple ?tv|homepod|电视|投影|小爱|音箱|音响|sound|xbox|ps5|switch)/.test(label)) {
     return { key: "cat-media", label: tr("影音与音箱"), color: "var(--u5-blue)", icon: "media" };
+  }
+  if (/(iphone|ipad|macbook|mac\b|redmi|vivo|honor|mate ?40|pixel|watch|手机|电脑|笔记本|小米\s*1[0-9]|mobile)/.test(label)) {
+    return { key: "cat-personal", label: tr("个人终端"), color: "var(--u5-blue)", icon: "personal" };
   }
   return { key: "cat-iot", label: tr("智能家居 IoT"), color: "var(--u5-warn)", icon: "iot" };
 }

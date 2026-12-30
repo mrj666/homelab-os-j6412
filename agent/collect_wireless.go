@@ -16,7 +16,7 @@ import (
 // apSSHKeyPath is empty when site.json names no key, which turns SSH polling off.
 // A Deco has no SSH, so a key left in its entry is ignored.
 func apSSHKeyPath() string {
-	if ap, ok := activeSite().PrimaryAP(); ok && ap.Source != config.APSourceDeco {
+	if ap, ok := activeSite().PrimaryAP(); ok && ap.Source != config.APSourceDeco && ap.Source != config.APSourceZTE {
 		return ap.SSHKeyPath
 	}
 	return ""
@@ -511,6 +511,16 @@ iw dev wl0 scan dump 2>/dev/null | awk '/^BSS / {b=$2; f=0; s=-100} /freq:/ {f=$
 }
 
 func (a *Agent) refreshRadios(force bool) ([]RadioTelemetry, string) {
+	if _, ok := activeSite().ZTEAP(); ok {
+		if force {
+			a.pollZTE()
+		}
+		a.wireless.mu.Lock()
+		res := append([]RadioTelemetry(nil), a.wireless.cachedRadios...)
+		updated := a.wireless.radiosUpdatedAt
+		a.wireless.mu.Unlock()
+		return res, updated
+	}
 	a.wireless.radiosMu.Lock()
 	defer a.wireless.radiosMu.Unlock()
 	a.wireless.mu.Lock()

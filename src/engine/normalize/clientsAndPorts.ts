@@ -112,7 +112,13 @@ export function inferDeviceProfile(
   if (s.includes("ipad")) return { kind: "ipad", zone: "internal", model: "Apple iPad" };
   if (s.includes("watch")) return { kind: "watch", zone: "internal", model: "Apple Watch" };
   if (s.includes("homepod")) return { kind: "homepod", zone: "internal", model: "Apple HomePod" };
-  if (/apple[ -]?tv/.test(s)) return { kind: "apple-tv", zone: "internal", model: "Apple TV 4K" };
+  if (/apple[ -]?tv|appletv/.test(s)) return { kind: "apple-tv", zone: "internal", model: "Apple TV 4K" };
+  if (/lx04|86v1|x08e|xiaoai[-_ ]?pro|触屏音箱|智能屏|家庭屏|homehub|echo show/.test(s)) {
+    return { kind: "speaker-screen", zone: "iot", model: /86v1|智能屏/.test(s) ? tr("小爱智能家庭屏") : tr("小爱触屏音箱") };
+  }
+  if (/miaisoundbox|xiaoai|小爱|音箱|音响|speaker|\bsound\b|sound[-_ ]?pro/.test(s)) {
+    return { kind: "speaker", zone: "iot", model: /oh2p|pro/.test(s) ? tr("小米小爱音箱 Pro") : oui.vendorId === "huawei" ? oui.vendorName : tr("小米小爱音箱") };
+  }
   if (/电视|mitv|\btv\b|smarttv/.test(s)) {
     return { kind: "tv", zone: "internal", model: /小米|mitv|xiaomi/.test(s) ? tr("小米智能电视") : tr("智能电视") };
   }
@@ -144,6 +150,7 @@ export function inferDeviceProfile(
   if (/xgimi|极米|投影/.test(s) || macUp.startsWith("38:54:39")) {
     return { kind: "projector", zone: "internal", model: tr("极米智能投影仪"), smartName: tr("极米投影仪") };
   }
+  if (/plug|插座/.test(s)) return { kind: "smart-plug", zone: "iot", model: tr("米家智能计量插座") };
   if (/camera|chuangmi|摄像|华来|监控/.test(s) || macUp.startsWith("CC:D8:43")) {
     return {
       kind: "camera",
@@ -152,27 +159,24 @@ export function inferDeviceProfile(
       smartName: macUp.startsWith("CC:D8:43") ? tr("米家智能摄像机") : tr("创米小白摄像头"),
     };
   }
-  if (/lx04|86v1|触屏音箱|智能屏|家庭屏|homehub|echo show/.test(s)) {
-    return { kind: "speaker-screen", zone: "iot", model: /86v1|智能屏/.test(s) ? tr("小爱智能家庭屏") : tr("小爱触屏音箱") };
-  }
-  if (/miaisoundbox|小爱|音箱|speaker/.test(s)) {
-    return { kind: "speaker", zone: "iot", model: /oh2p|pro/.test(s) ? tr("小米小爱音箱 Pro") : tr("小米小爱音箱") };
-  }
-  if (/yeelink|吸顶灯|ceil/.test(s)) return { kind: "ceiling-light", zone: "iot", model: tr("Yeelight 易来吸顶灯"), smartName: tr("易来吸顶灯") };
+  if (/灯带|strip/.test(s)) return { kind: "light-strip", zone: "iot", model: tr("智能灯带") };
+  if (/yeelink|yeelight|吸顶灯|ceil|xiaomi-light/.test(s)) return { kind: "ceiling-light", zone: "iot", model: tr("Yeelight 易来吸顶灯"), smartName: tr("易来吸顶灯") };
   if (/roborock|vacuum|扫地/.test(s)) return { kind: "vacuum", zone: "iot", model: tr("石头扫地机器人"), smartName: tr("石头扫地机器人") };
   if (/curtain|窗帘/.test(s)) return { kind: "curtain", zone: "iot", model: /lumi|aqara/.test(s) ? tr("Aqara 绿米智能窗帘") : tr("米家智能窗帘") };
   if (/kettle|水壶/.test(s)) return { kind: "kettle", zone: "iot", model: s.includes("yunmi") ? tr("云米智能电水壶") : tr("米家恒温电水壶") };
   if (/waterpuri|净水器/.test(s)) return { kind: "water-purifier", zone: "iot", model: tr("云米智能净水器") };
   if (/hood|油烟机/.test(s)) return { kind: "range-hood", zone: "iot", model: tr("米家智能油烟机") };
-  if (/plug|插座/.test(s)) return { kind: "smart-plug", zone: "iot", model: tr("米家智能计量插座") };
-  if (/midea|toshiba|美的|东芝/.test(s) || oui.vendorId === "midea" || oui.vendorId === "toshiba") {
+  if (/midea|toshiba|美的|东芝|haier|海尔|fryer|炸锅|oven|蒸烤箱|dishwasher|洗碗机/.test(s) || oui.vendorId === "midea" || oui.vendorId === "toshiba") {
     return { kind: "appliance", zone: "iot", model: oui.vendorName };
   }
   for (const [re, kind, model] of IOT_SENSOR_RULES) {
     if (re.test(s)) return { kind, zone: "iot", model };
   }
-  if (/hub|网关/.test(s)) return { kind: "smart-hub", zone: "iot", model: tr("智能家居网关") };
+  if (/hub|gateway|网关/.test(s)) return { kind: "smart-hub", zone: "iot", model: tr("智能家居网关") };
   if (/涂鸦|tuya/.test(s) || oui.vendorId === "tuya") return { kind: "iot", zone: "iot", model: tr("涂鸦智能家居设备") };
+  if (/homerun|霍曼|喂食器|猫砂盆|feeder|litterbox|mijia|米家|tplink|tp-link|xiaomi-static/.test(s)) {
+    return { kind: "iot", zone: "iot", model: oui.vendorName };
+  }
   if (s.includes("mibt") || oui.shortName === "Mijia" || oui.shortName === "Yeelight" || oui.shortName === "Aqara") {
     return { kind: "iot", zone: "iot", model: oui.vendorName };
   }

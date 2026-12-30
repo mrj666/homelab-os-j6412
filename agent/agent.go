@@ -18,6 +18,7 @@ import (
 	"homelab-agent/internal/guardian"
 	"homelab-agent/internal/registry"
 	"homelab-agent/internal/store"
+	"homelab-agent/internal/zte"
 )
 
 var (
@@ -199,6 +200,7 @@ type agentWirelessState struct {
 	apLastOk        time.Time
 	apFailures      failureStreak
 	deco            deco.Source
+	zte             zte.Source
 	radiosMu        sync.Mutex
 	cachedRadios    []RadioTelemetry
 	radiosChecked   time.Time
@@ -378,6 +380,9 @@ func (a *Agent) startBackgroundWorkers() {
 	a.startWorker(a.backgroundProber)
 	if _, ok := a.siteConfig().DecoAP(); ok {
 		a.startWorker(a.decoPoller)
+	}
+	if _, ok := a.siteConfig().ZTEAP(); ok {
+		a.startWorker(a.ztePoller)
 	}
 	a.startWorker(a.wanProber)
 	a.startWorker(a.fanGuardWorker)

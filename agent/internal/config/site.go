@@ -562,10 +562,19 @@ func (s *SiteConfig) PrimaryAP() (APNode, bool) {
 // APSourceDeco marks a primary AP read through the TP-Link Deco web API instead of SSH.
 const APSourceDeco = "deco"
 
+// APSourceZTE marks a primary AP read through the ZTE Mesh web API instead of SSH.
+const APSourceZTE = "zte"
+
 // DecoAP returns the primary AP when it is the main unit of a Deco mesh.
 func (s *SiteConfig) DecoAP() (APNode, bool) {
 	ap, ok := s.PrimaryAP()
 	return ap, ok && ap.Source == APSourceDeco
+}
+
+// ZTEAP returns the primary AP when it is the controller of a ZTE mesh.
+func (s *SiteConfig) ZTEAP() (APNode, bool) {
+	ap, ok := s.PrimaryAP()
+	return ap, ok && ap.Source == APSourceZTE
 }
 
 // PrimaryAPSSHTarget returns "user@host" for the primary AP, or "" if unconfigured.
@@ -604,6 +613,8 @@ func (s *SiteConfig) PrimaryAPSourceLabel() string {
 	via := "iwinfo"
 	if ap.Source == APSourceDeco {
 		via = "Deco"
+	} else if ap.Source == APSourceZTE {
+		via = "ZTE Mesh"
 	}
 	if ap.IP != "" {
 		return fmt.Sprintf("%s (%s) / %s", label, ap.IP, via)
