@@ -437,6 +437,12 @@ export interface ActiveAppsSummary {
 
 export type SnapshotFreshness = "connecting" | "live" | "paused" | "stale";
 
+export interface ThermalSample {
+  at: number;
+  tempC?: number;
+  powerW?: number;
+}
+
 export interface NetworkSnapshot {
   freshness: SnapshotFreshness;
   flowsFreshness?: "live" | "stale";
@@ -467,6 +473,7 @@ export interface NetworkSnapshot {
     hardwareIo?: HardwareIOTelemetry;
     cpuPowerW?: number;
     powerWatts?: number;
+    thermalHistory?: ThermalSample[];
     wanActive: "WAN1" | "WAN2";
     wanIp?: string;
     wanAddress?: {

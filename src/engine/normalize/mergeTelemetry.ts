@@ -77,6 +77,9 @@ export function mergeLiveTelemetry(
 
   const nextRouterRaw = {
     ...base.router,
+    cpuModel:
+      (typeof (sys as { cpuModel?: string }).cpuModel === "string" && (sys as { cpuModel?: string }).cpuModel) ||
+      base.router.cpuModel,
     osVersion: (typeof sys.osVersion === "string" && sys.osVersion) || base.router.osVersion,
     kernelVersion:
       typeof sys.kernelVersion === "string" && sys.kernelVersion
@@ -100,6 +103,15 @@ export function mergeLiveTelemetry(
     hardwareIo: sys.hardwareIo,
     cpuPowerW: finiteNum(sys.cpuPowerW),
     powerWatts: finiteNum(sys.cpuPowerW),
+    thermalHistory: Array.isArray((sys as { thermalHistory?: unknown }).thermalHistory)
+      ? (((sys as { thermalHistory?: Array<{ at?: number; tempC?: number; powerW?: number }> }).thermalHistory) ?? [])
+          .filter((p) => typeof p?.at === "number" && Number.isFinite(p.at))
+          .map((p) => ({
+            at: p.at as number,
+            tempC: finiteNum(p.tempC),
+            powerW: finiteNum(p.powerW),
+          }))
+      : undefined,
     wan1DownMbps: downMbps,
     wan1UpMbps: upMbps,
     wan1LatencyMs: latMs,

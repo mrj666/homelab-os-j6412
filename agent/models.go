@@ -7,6 +7,7 @@ import (
 
 type (
 	SystemTelemetry      = model.SystemTelemetry
+	ThermalSample        = model.ThermalSample
 	PortTelemetry        = model.PortTelemetry
 	DiskTelemetry        = model.DiskTelemetry
 	ClientTelemetry      = model.ClientTelemetry

@@ -324,6 +324,7 @@ export function UniFiShell({
                 className={`u5-rail-btn ${on ? "on" : ""}`}
               >
                 <Icon size={18} strokeWidth={1.75} variant={on ? "fill" : "outline"} />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
@@ -344,6 +345,7 @@ export function UniFiShell({
                 className={`u5-rail-btn ${on ? "on" : ""}`}
               >
                 <Icon size={18} strokeWidth={1.75} variant={on ? "fill" : "outline"} />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
@@ -359,6 +361,7 @@ export function UniFiShell({
             className={`u5-rail-btn ${activeModule === "settings" ? "on" : ""}`}
           >
             <IconSettings size={18} strokeWidth={1.75} variant={activeModule === "settings" ? "fill" : "outline"} />
+            <span className="truncate">{tr("网关设置")}</span>
           </button>
         </aside>
         )}

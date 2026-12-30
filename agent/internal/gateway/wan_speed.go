@@ -47,6 +47,9 @@ func RunWANWorker(siteJSON string) error {
 	watchdog := time.AfterFunc(65*time.Second, func() { os.Exit(1) })
 	defer watchdog.Stop()
 	output := json.NewEncoder(os.Stdout)
+	if site.ServerID == "caict" && hasCaictBinary() {
+		return runCaictWANTest(output, site)
+	}
 	// Shared by both attempts: a failed first server has used data too.
 	meter := &TrafficMeter{}
 	if site.ServerID == "" {

@@ -5,6 +5,7 @@ import { controlFan } from "../../engine/liveAdapter";
 import type { FanCommand, FanTelemetry, NetworkSnapshot, StorageDrive } from "../../types/network";
 import { CpuFreqRow } from "../../components/control/CpuFreqRow";
 import { CapsuleSeg, OutlineSeg } from "../../components/v5/UniFiPrimitives";
+import { ThermalTrendChart } from "./ThermalTrendChart";
 
 export function PwmFanCurveSvg({ fan, cpuTemp, compact = false }: { fan?: FanTelemetry; cpuTemp?: number; compact?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -23,11 +24,11 @@ export function PwmFanCurveSvg({ fan, cpuTemp, compact = false }: { fan?: FanTel
     return () => ro.disconnect();
   }, []);
 
-  const start = fan?.autoStartC ?? 40;
-  const stop = fan?.autoStopC ?? Math.max(25, start - 3);
-  const ramp = fan?.autoRampC ?? 45;
-  const full = fan?.autoFullC ?? 75;
-  const startPct = fan?.autoStartPct ?? 47;
+  const start = fan?.autoStartC && fan.autoStartC > 0 ? fan.autoStartC : 40;
+  const stop = fan?.autoStopC && fan.autoStopC > 0 ? fan.autoStopC : Math.max(25, start - 3);
+  const ramp = fan?.autoRampC && fan.autoRampC > 0 ? fan.autoRampC : 45;
+  const full = fan?.autoFullC && fan.autoFullC > 0 ? fan.autoFullC : 75;
+  const startPct = fan?.autoStartPct && fan.autoStartPct > 0 ? fan.autoStartPct : 47;
   const usingPeci = typeof fan?.cpuPeciC === "number" && fan.cpuPeciC > 0;
   const cur = usingPeci ? fan.cpuPeciC : typeof cpuTemp === "number" && cpuTemp > 0 ? cpuTemp : undefined;
 
@@ -235,17 +236,19 @@ export function HardwareThermalSection({
     }
   };
 
+  const fanAvailable = Boolean(fan?.available);
+
   return (
     <section className="u5-m-card flex flex-col gap-3 p-4 lg:!rounded-none lg:!border-0 lg:!bg-transparent lg:p-0 lg:!shadow-none">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="u5-sec-title">{tr("散热与风扇")}</span>
         <div className="flex flex-wrap items-center gap-2.5">
           {!compact && (
-            <div className="[&>div]:!space-y-0 [&>div]:!border-t-0 [&>div]:!pt-0 [&>div]:border-r [&>div]:border-[var(--u5-hairline)] [&>div]:pr-2.5 [&_.u5-capsule-seg>button]:!px-2.5">
+            <div className={`[&>div]:!space-y-0 [&>div]:!border-t-0 [&>div]:!pt-0 [&_.u5-capsule-seg>button]:!px-2.5 ${fanAvailable ? "[&>div]:border-r [&>div]:border-[var(--u5-hairline)] [&>div]:pr-2.5" : ""}`}>
               <CpuFreqRow />
             </div>
           )}
-          {compact ? (
+          {fanAvailable && (compact ? (
             <div className="w-[186px]">
               <OutlineSeg
                 ariaLabel={tr("风扇模式")}
@@ -268,7 +271,7 @@ export function HardwareThermalSection({
                 { id: "full", label: tr("满速") },
               ]}
             />
-          )}
+          ))}
         </div>
       </div>
 
@@ -316,7 +319,7 @@ export function HardwareThermalSection({
         <div className="px-1">
           <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">{tr("风扇")}</div>
           <div className="u5-mono mt-0.5 whitespace-nowrap text-[length:var(--u5-fs-md)] font-semibold text-[var(--u5-blue)] sm:text-[length:var(--u5-fs-lg)]">
-            {typeof (fan?.rpm ?? snap.router.fanRpm) === "number" ? (
+            {fanAvailable && typeof (fan?.rpm ?? snap.router.fanRpm) === "number" ? (
               <>
                 {fan?.rpm ?? snap.router.fanRpm}
                 <span className="ml-0.5 text-[length:var(--u5-fs-xs)] font-medium opacity-80 sm:text-[length:var(--u5-fs-sm)]">RPM</span>
@@ -328,7 +331,16 @@ export function HardwareThermalSection({
         </div>
       </div>
 
-      <PwmFanCurveSvg fan={fan} cpuTemp={snap.router.tempC} compact={compact} />
+      {fanAvailable ? (
+        <PwmFanCurveSvg fan={fan} cpuTemp={snap.router.tempC} compact={compact} />
+      ) : (
+        <ThermalTrendChart
+          samples={snap.router.thermalHistory}
+          tempC={snap.router.tempC}
+          powerW={snap.router.cpuPowerW ?? snap.router.powerWatts}
+          compact={compact}
+        />
+      )}
       {fanMsg && <div className="text-[length:var(--u5-fs-sm)] text-[var(--u5-blue)]">{fanMsg}</div>}
 
       {compact && (

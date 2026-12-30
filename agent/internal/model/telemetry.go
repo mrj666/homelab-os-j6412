@@ -111,8 +111,15 @@ type TrafficTotals struct {
 	Proxy uint64 `json:"proxy"`
 }
 
+type ThermalSample struct {
+	At     int64    `json:"at"`
+	TempC  *float64 `json:"tempC,omitempty"`
+	PowerW *float64 `json:"powerW,omitempty"`
+}
+
 type SystemTelemetry struct {
 	Host           string               `json:"host"`
+	CPUModel       string               `json:"cpuModel,omitempty"`
 	OSVersion      string               `json:"osVersion"`
 	KernelVersion  string               `json:"kernelVersion"`
 	CPUPct         *float64             `json:"cpuPct"`
@@ -122,6 +129,7 @@ type SystemTelemetry struct {
 	UptimeSec      int64                `json:"uptimeSec"`
 	TempC          *float64             `json:"tempC"`
 	CPUPowerW      *float64             `json:"cpuPowerW,omitempty"`
+	ThermalHistory []ThermalSample      `json:"thermalHistory,omitempty"`
 	Load1          *float64             `json:"load1"`
 	LanIP          string               `json:"lanIp,omitempty"`
 	WanProto       string               `json:"wanProto,omitempty"`

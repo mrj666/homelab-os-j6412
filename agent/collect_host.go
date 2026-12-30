@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"fmt"
 	"homelab-agent/internal/config"
 	"homelab-agent/internal/sysx"
 	"net"
@@ -9,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -67,9 +69,88 @@ func (a *Agent) cachedWANAddress() (string, string) {
 	return wan.IPv4(), wan.Proto
 }
 
+var (
+	cpuModelOnce    sync.Once
+	cpuModelCache   string
+	thermalHistMu   sync.Mutex
+	thermalHistRing []ThermalSample
+)
+
+const maxThermalSamples = 180
+
+func recordThermalSample(now time.Time, tempC, powerW *float64) []ThermalSample {
+	thermalHistMu.Lock()
+	defer thermalHistMu.Unlock()
+	atMs := now.UnixMilli()
+	if tempC != nil || powerW != nil {
+		n := len(thermalHistRing)
+		if n == 0 || atMs-thermalHistRing[n-1].At >= 20000 {
+			var tCopy, pCopy *float64
+			if tempC != nil {
+				v := *tempC
+				tCopy = &v
+			}
+			if powerW != nil {
+				v := *powerW
+				pCopy = &v
+			}
+			thermalHistRing = append(thermalHistRing, ThermalSample{
+				At:     atMs,
+				TempC:  tCopy,
+				PowerW: pCopy,
+			})
+			if len(thermalHistRing) > maxThermalSamples {
+				thermalHistRing = thermalHistRing[len(thermalHistRing)-maxThermalSamples:]
+			}
+		}
+	}
+	if len(thermalHistRing) == 0 {
+		return nil
+	}
+	cp := make([]ThermalSample, len(thermalHistRing))
+	copy(cp, thermalHistRing)
+	return cp
+}
+
+func readCPUModel() string {
+	cpuModelOnce.Do(func() {
+		b, err := os.ReadFile("/proc/cpuinfo")
+		if err != nil {
+			return
+		}
+		var model string
+		cores := 0
+		for _, line := range strings.Split(string(b), "\n") {
+			if strings.HasPrefix(line, "processor") && strings.Contains(line, ":") {
+				cores++
+			} else if model == "" && strings.HasPrefix(line, "model name") {
+				if idx := strings.Index(line, ":"); idx >= 0 {
+					m := strings.TrimSpace(line[idx+1:])
+					if at := strings.Index(m, "@"); at > 0 {
+						m = strings.TrimSpace(m[:at])
+					}
+					m = strings.ReplaceAll(m, "(R)", "")
+					m = strings.ReplaceAll(m, "(TM)", "")
+					m = strings.Join(strings.Fields(m), " ")
+					model = m
+				}
+			}
+		}
+		if model != "" {
+			if cores > 0 {
+				cpuModelCache = fmt.Sprintf("%s (%dC / %dT)", model, cores, cores)
+			} else {
+				cpuModelCache = model
+			}
+		}
+	})
+	return cpuModelCache
+}
+
 func (a *Agent) readSystem(conntrackTotal int) SystemTelemetry {
 	out := SystemTelemetry{
 		Host:          a.siteConfig().HostDisplayName(),
+		CPUModel:      readCPUModel(),
 		OSVersion:     a.life.osVersion,
 		KernelVersion: a.life.kernelVersion,
 	}
@@ -188,6 +269,7 @@ func (a *Agent) readSystem(conntrackTotal int) SystemTelemetry {
 			a.rates.mu.Unlock()
 		}
 	}
+	out.ThermalHistory = recordThermalSample(time.Now(), out.TempC, out.CPUPowerW)
 	return out
 }
 

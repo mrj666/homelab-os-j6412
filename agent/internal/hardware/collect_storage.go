@@ -243,6 +243,9 @@ func SampleDiskIO(site *config.SiteConfig, now time.Time, prev map[string]DiskIO
 func ReadDisks(site *config.SiteConfig, sataState string, sataLastIO time.Time, rates map[string]DiskIORate, onNVMeTemp func(float64)) []model.DiskTelemetry {
 	priBase := config.BlockBaseName(site.PrimaryBlockDevice())
 	nvmeTemp := ReadNVMeTempC(priBase)
+	if nvmeTemp == 0 && priBase != "" {
+		nvmeTemp = ReadSataDriveTempC(priBase)
+	}
 	if nvmeTemp > 0 && onNVMeTemp != nil {
 		onNVMeTemp(nvmeTemp)
 	}
