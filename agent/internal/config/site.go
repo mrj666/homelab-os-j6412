@@ -72,6 +72,15 @@ type RoomMapping struct {
 	Order    int    `json:"order,omitempty"`
 }
 
+// NetwatchTargetConfig defines an optional extra probe target for the network quality monitor.
+type NetwatchTargetConfig struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Host  string `json:"host"`
+	Group string `json:"group,omitempty"` // "lan" | "isp" | "http" | "dns"
+	Kind  string `json:"kind,omitempty"`  // "icmp" | "http" | "http_proxy" | "dns"
+}
+
 // SiteConfig holds all deployment-specific network, hardware, and room topology settings.
 // Loaded from <DataDir>/site.json; defaults are strictly neutral and fail-closed with zero private values.
 type SiteConfig struct {
@@ -96,6 +105,7 @@ type SiteConfig struct {
 	HARecorderDB     string                 `json:"haRecorderDb,omitempty"`
 	HAStorage        string                 `json:"haStorageDir,omitempty"`
 	ProbeTargets     ProbeTargets           `json:"probeTargets,omitempty"`
+	NetwatchTargets  []NetwatchTargetConfig `json:"netwatchTargets,omitempty"`
 	SpeedNodeLabel   string                 `json:"speedNodeLabel,omitempty"`
 	CountryDB        string                 `json:"countryDb,omitempty"`
 

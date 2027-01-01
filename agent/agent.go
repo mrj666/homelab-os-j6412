@@ -108,6 +108,7 @@ type agentSubsystems struct {
 	radioHistory *RadioHistoryStore
 	portHistory  *PortHistoryStore
 	autopilot    *ProxyAutopilot
+	netwatch     *NetwatchMonitor
 	ctl          *controlPlane
 	tools        toolsState // phase 3 tools and the audit trail, see tools_state.go
 	gatewayOps   gatewayOpsState
@@ -286,6 +287,7 @@ func NewAgent(cfg Config) *Agent {
 			radioHistory: NewRadioHistoryStore(cfg.DataDir),
 			portHistory:  NewPortHistoryStore(cfg.DataDir),
 			autopilot:    NewProxyAutopilot(cfg.DataDir, site.Autopilot),
+			netwatch:     NewNetwatchMonitor(cfg.DataDir, site),
 			fan:          NewFanController(cfg.DataDir),
 			auth:         newAuthManager(cfg.DataDir),
 			services:     registry.NewStore(cfg.DataDir),
@@ -399,6 +401,9 @@ func (a *Agent) startBackgroundWorkers() {
 	a.startWorker(func() { a.sub.traffic.flushLoop(a.life.ctx) })
 	a.startWorker(func() { a.sub.ipVendors.Run(a.life.ctx, a.sub.traffic) })
 	a.startWorker(func() { a.sub.autopilot.Run(a.life.ctx, a) })
+	if a.sub.netwatch != nil {
+		a.startWorker(func() { a.sub.netwatch.Run(a.life.ctx) })
+	}
 	a.startWorker(a.telemetryPublisher)
 }
 

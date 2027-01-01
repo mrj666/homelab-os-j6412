@@ -114,4 +114,34 @@ func (h monitoringRoutes) register(mux *http.ServeMux) {
 		})
 		writeJSON(w, a.sub.autopilot.Snapshot())
 	})
+
+	// ==================== NETWORK QUALITY (NETWATCH) ====================
+	mux.HandleFunc("/api/v1/netwatch/status", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writeAPIError(w, http.StatusMethodNotAllowed, httpx.CodeMethodNotAllowed, "method not allowed")
+			return
+		}
+		if a.sub.netwatch == nil {
+			writeAPIError(w, http.StatusServiceUnavailable, httpx.CodeServiceUnavailable, "网络质量监测未初始化")
+			return
+		}
+		rng := strings.TrimSpace(r.URL.Query().Get("range"))
+		writeJSON(w, a.sub.netwatch.Snapshot(rng))
+	})
+
+	mux.HandleFunc("/api/v1/netwatch/probe", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeAPIError(w, http.StatusMethodNotAllowed, httpx.CodeMethodNotAllowed, "method not allowed")
+			return
+		}
+		if a.sub.netwatch == nil {
+			writeAPIError(w, http.StatusServiceUnavailable, httpx.CodeServiceUnavailable, "网络质量监测未初始化")
+			return
+		}
+		a.sub.netwatch.TriggerProbeNow()
+		a.recordAudit("operation", "info", "手动触发网络质量探测", map[string]string{
+			"client": requestClientIP(r),
+		})
+		writeJSON(w, map[string]any{"ok": true, "accepted": true})
+	})
 }
