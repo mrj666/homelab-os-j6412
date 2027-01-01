@@ -641,7 +641,7 @@ func TestWanISPClassificationAndCachePaths(t *testing.T) {
 func TestStateControlAPIsAndPersistence(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Date(2026, 12, 20, 15, 0, 0, 0, cstZone)
-	curMonth := now.In(cstZone).Format("2006-01")
+	curMonth := time.Now().In(cstZone).Format("2006-01")
 
 	// Seed autopilot.json with >80 events, monthlyBytes, laneLocks, hostProtoOverride.
 	var evs []DecisionEvent
@@ -727,7 +727,7 @@ func TestStateControlAPIsAndPersistence(t *testing.T) {
 
 	// Month rollover clears monthly bytes.
 	e.mu.Lock()
-	e.rolloverMonthLocked(now.AddDate(0, 1, 0))
+	e.rolloverMonthLocked(time.Now().In(cstZone).AddDate(0, 1, 0))
 	e.mu.Unlock()
 	if e.hostStates["us1"].MonthlyBytes != 0 {
 		t.Fatal("expected month rollover to reset MonthlyBytes")
