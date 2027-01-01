@@ -2,6 +2,7 @@ import { tr } from "../../i18n/index.ts";
 import { DockGlass } from "./DockGlass";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  IconActivity,
   IconContainer,
   IconCpu,
   IconHome,
@@ -29,6 +30,7 @@ export type V5Module =
   | "topology"
   | "clients"
   | "hardware"
+  | "quality"
   | "timeline"
   | "proxy"
   | "policy"
@@ -69,6 +71,7 @@ const RAIL_PRIMARY: Array<{ id: V5Module; label: string; icon: React.ComponentTy
   { id: "topology", label: tr("拓扑与户型"), icon: IconTopology },
   { id: "clients", label: tr("网络终端"), icon: IconLaptop },
   { id: "hardware", label: tr("硬件与射频"), icon: IconCpu },
+  { id: "quality", label: tr("网络质量"), icon: IconActivity },
   { id: "timeline", label: tr("时光机"), icon: IconTimeMachine },
 ];
 

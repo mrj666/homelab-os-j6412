@@ -43,6 +43,7 @@ const loadOverview = () => import("./components/v5/OverviewV5");
 const loadTopology = () => import("./components/v5/TopologyV5");
 const loadClients = () => import("./components/v5/ClientsV5");
 const loadHardware = () => import("./components/v5/HardwareRadioV5");
+const loadQuality = () => import("./features/quality/QualityView");
 const loadTimeline = () => import("./features/timeline/TimelineView");
 const loadProxy = () => import("./components/v5/ProxyV5");
 const loadPolicy = () => import("./components/v5/PolicyV5");
@@ -57,6 +58,7 @@ const MODULE_PRELOADERS: Record<V5Module, () => Promise<unknown>> = {
   topology: loadTopology,
   clients: loadClients,
   hardware: loadHardware,
+  quality: loadQuality,
   timeline: loadTimeline,
   proxy: loadProxy,
   policy: loadPolicy,
@@ -71,6 +73,7 @@ const OverviewV5 = lazy(() => loadOverview().then((m) => ({ default: m.OverviewV
 const TopologyV5 = lazy(() => loadTopology().then((m) => ({ default: m.TopologyV5 })));
 const ClientsV5 = lazy(() => loadClients().then((m) => ({ default: m.ClientsV5 })));
 const HardwareRadioV5 = lazy(() => loadHardware().then((m) => ({ default: m.HardwareRadioV5 })));
+const QualityView = lazy(() => loadQuality().then((m) => ({ default: m.QualityView })));
 const TimelineView = lazy(() => loadTimeline().then((m) => ({ default: m.TimelineView })));
 const ProxyV5 = lazy(() => loadProxy().then((m) => ({ default: m.ProxyV5 })));
 const PolicyV5 = lazy(() => loadPolicy().then((m) => ({ default: m.PolicyV5 })));
@@ -94,6 +97,7 @@ const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
     { id: "ports", label: tr("端口与硬件") },
     { id: "radio", label: tr("射频与信道") },
   ],
+  quality: [{ id: "main", label: tr("网络质量") }],
   timeline: [{ id: "main", label: tr("时光机") }],
   proxy: [
     { id: "overview", label: tr("全球流向") },
@@ -233,6 +237,8 @@ const ActiveModuleView = memo(function ActiveModuleView({
           }}
         />
       );
+    case "quality":
+      return <QualityView />;
     case "timeline":
       return (
         <TimelineView
